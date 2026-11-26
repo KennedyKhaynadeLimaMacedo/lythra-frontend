@@ -1,0 +1,116 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-8);
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  color: var(--text-card-title);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formulario label {
+  color: var(--text-card-title);
+}
+
+.formulario button[type="submit"] {
+  margin-top: var(--space-2);
+  background-color: var(--primary-light);
+  border-color: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.formulario button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--surface-raised);
+  border-color: var(--surface-raised);
+  color: var(--primary-dark);
+}
+
+.termosCampo {
+  display: flex;
+  align-items: flex-start;
+  margin-top: var(--space-2);
+}
+
+.formulario .termos {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-card-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary-light);
+  cursor: pointer;
+}
+
+.linkTermos {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: inherit;
+  color: var(--text-card-title);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkTermos:hover {
+  color: var(--primary-light);
+}
+
+.erroGeral {
+  margin: 0;
+  padding: 8px 10px;
+  background: rgba(217, 92, 92, 0.18);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: #FFE3E3;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.rodape {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--text-card-body);
+}
+
+.rodape a {
+  color: var(--text-card-title);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+}
+
+.rodape a:hover {
+  color: var(--primary-light);
+}

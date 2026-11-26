@@ -1,0 +1,45 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 45px var(--space-5);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.iconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--icon-background);
+  color: var(--icon-color);
+}
+
+.iconWrapper svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-heading);
+}
+
+.description {
+  margin: 0;
+  max-width: 360px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+.acao {
+  margin-top: var(--space-2);
+}

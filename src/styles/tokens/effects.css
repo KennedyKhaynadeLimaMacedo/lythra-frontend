@@ -1,0 +1,26 @@
+:root {
+  --radius-clay-sm: 16px;
+  --radius-clay-md: 24px;
+  --radius-clay-lg: 32px;
+  --radius-clay-full: 999px;
+
+  --radius-sm: var(--radius-clay-sm);
+  --radius-md: var(--radius-clay-md);
+  --radius-lg: var(--radius-clay-lg);
+  --radius-pill: var(--radius-clay-full);
+  --radius-full: var(--radius-clay-full);
+
+  --shadow-clay-sm: 0 2px 8px rgba(36, 81, 117, 0.08);
+  --shadow-clay-md: 0 8px 24px rgba(36, 81, 117, 0.1);
+  --shadow-clay-lg: 0 16px 40px rgba(36, 81, 117, 0.16);
+
+  --shadow-sm: var(--shadow-clay-sm);
+  --shadow-md: var(--shadow-clay-md);
+  --shadow-lg: var(--shadow-clay-lg);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+}

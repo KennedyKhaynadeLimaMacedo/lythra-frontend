@@ -1,0 +1,9 @@
+.Card {
+  width: 100%;
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  color: var(--text-body);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}

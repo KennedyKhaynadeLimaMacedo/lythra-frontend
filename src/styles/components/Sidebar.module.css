@@ -1,0 +1,107 @@
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--surface-sidebar);
+  border-top: 1px solid var(--outline);
+  box-shadow: 0 -4px 16px rgba(36, 81, 117, 0.1);
+}
+
+.marca {
+  display: none;
+}
+
+.lista {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--on-surface-muted);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) ease,
+    color var(--duration-base) ease;
+}
+
+.item:hover {
+  background: var(--secondary-muted);
+  color: var(--primary);
+}
+
+.ativo,
+.ativo:hover {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.item svg {
+  flex-shrink: 0;
+}
+
+.itemRotulo {
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    width: 240px;
+    min-height: 100vh;
+    padding: var(--space-6) var(--space-4);
+    gap: var(--space-8);
+    border-top: none;
+    border-right: 1px solid var(--outline);
+    box-shadow: none;
+  }
+
+  .marca {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-lg);
+    color: var(--primary);
+    text-decoration: none;
+  }
+
+  .lista {
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-1);
+  }
+
+  .item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .itemRotulo {
+    font-size: var(--text-sm);
+  }
+}

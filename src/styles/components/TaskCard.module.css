@@ -1,0 +1,113 @@
+.card {
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.concluida {
+  background: var(--surface-navigation);
+}
+
+.concluida .titulo {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  color: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+
+.prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.prazoAtrasado {
+  color: color-mix(in srgb, var(--danger) 80%, #000);
+  font-weight: var(--weight-medium);
+}
+
+.acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.acoes button {
+  padding: 6px 14px;
+  font-size: var(--text-sm);
+}
+
+.erro {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--danger) 80%, #000);
+}
+
+.confirmacaoTexto {
+  margin: 0;
+  line-height: var(--leading-relaxed);
+  color: var(--text-body);
+}
+
+.confirmacaoAcoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 520px) {
+  .linha {
+    flex-wrap: wrap;
+  }
+
+  .acoes {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

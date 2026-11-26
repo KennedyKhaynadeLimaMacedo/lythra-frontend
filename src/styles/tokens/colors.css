@@ -1,0 +1,75 @@
+:root {
+  /* fundos */
+  --background: #D3F9FF;
+  --background-app: #F3F4F7;
+
+  --surface: #245175;
+  --surface-raised: #FFFFFF;
+  --surface-navigation: #F0FDFF;
+  --surface-input: #E6E6E6;
+
+  /* marca */
+  --primary: #245175;
+  --primary-light: #C8EFFF;
+  --primary-action: #6F96D9;
+  --primary-dark: #1E4868;
+
+  --secondary: #A4C3D2;
+  --secondary-light: #C8EFFF;
+  --secondary-muted: #E3F7FC;
+  --secondary-dark: #1E4868;
+
+  /* ícones */
+  --icon-background: #D3F9FF;
+  --icon-color: #1E4868;
+
+  /* textos */
+  --on-surface: #245175;
+  --on-surface-strong: #1E4868;
+  --on-surface-muted: #4A6FA5;
+
+  --on-primary: #FFFFFF;
+  --on-secondary: #1E4868;
+  --on-success: #FFFFFF;
+  --on-danger: #FFFFFF;
+
+  --outline: #A4C3D2;
+
+  /* estados */
+  --accent: #6F96D9;
+  --success: #4CAF7D;
+  --warning: #E6A84A;
+  --danger: #D95C5C;
+
+  /* textos semânticos */
+  --text-heading: var(--on-surface-strong);
+  --text-body: var(--on-surface);
+  --text-muted: var(--on-surface-muted);
+  --text-inverse: var(--on-primary);
+
+  --text-card-title: #FFFFFF;
+  --text-card-body: #C8EFFF;
+
+  --text-link: var(--primary-dark);
+  --text-link-hover: var(--primary-action);
+
+  /* superfícies semânticas */
+  --surface-page: var(--background);
+  --surface-card: var(--surface);
+  --surface-sunken: var(--background-app);
+  --surface-sidebar: var(--surface-navigation);
+  --surface-field: var(--surface-input);
+
+  /* bordas */
+  --border-subtle: #E3F7FC;
+  --border-default: var(--outline);
+  --border-strong: #6F96D9;
+
+  --accent-primary: var(--primary-action);
+  --accent-primary-hover: var(--primary-dark);
+
+  --accent-secondary: var(--secondary);
+  --accent-secondary-hover: var(--secondary-dark);
+
+  --focus-ring: var(--primary-action);
+}

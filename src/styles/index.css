@@ -1,0 +1,50 @@
+@import './tokens/breakpoint.css';
+@import './tokens/colors.css';
+@import './tokens/effects.css';
+@import './tokens/scrollbar.css';
+@import './tokens/spacing.css';
+@import './tokens/typography.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  line-height: var(--leading-normal);
+  background: var(--surface-page);
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-heading);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--text-link);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
