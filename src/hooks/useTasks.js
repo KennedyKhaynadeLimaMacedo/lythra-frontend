@@ -1,94 +1,50 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+
+import { useCallback, useEffect } from 'react'
+
 import { taskService } from '../services/taskService'
-
-const PESO_PRIORIDADE = {
-  urgente: 0,
-  alta: 1,
-  media: 2,
-  baixa: 3,
-}
-
-function ordenar(tasks, ordenarPor) {
-  const copia = [...tasks]
-
-  if (ordenarPor === 'prazo') {
-    return copia.sort((a, b) => {
-      if (!a.prazo) return 1
-      if (!b.prazo) return -1
-      return new Date(`${a.prazo}T00:00:00`) - new Date(`${b.prazo}T00:00:00`)
-    })
-  }
-
-  if (ordenarPor === 'prioridade') {
-    return copia.sort(
-      (a, b) =>
-        (PESO_PRIORIDADE[a.prioridade] ?? 99) -
-        (PESO_PRIORIDADE[b.prioridade] ?? 99)
-    )
-  }
-
-  return copia.sort(
-    (a, b) => new Date(b.criadoEm) - new Date(a.criadoEm)
-  )
-}
+import { useAsync } from './useAsync'
 
 function useTasks(filtros = {}) {
-  const { usuario } = useAuth()
-  const [dados, setDados] = useState([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState(null)
-
   const {
     busca = '',
     status = 'todas',
     prioridade = 'todas',
     ordenarPor = 'recente',
+    limite = 20,
   } = filtros
 
-  const buscar = useCallback(async () => {
-    if (!usuario?.id) {
-      setDados([])
-      setCarregando(false)
-      return
-    }
+  const termo = busca.trim()
+  const buscaEfetiva = termo.length >= 3 ? termo : ''
 
-    setCarregando(true)
-    setErro(null)
+  const buscar = useCallback(
+    () =>
+      taskService.listar({
+        busca: buscaEfetiva,
+        status,
+        prioridade,
+        ordenarPor,
+        limite,
+      }),
+    [buscaEfetiva, status, prioridade, ordenarPor, limite],
+  )
 
-    try {
-      const tasks = await taskService.listarPorUsuario(usuario.id)
-      const lista = Array.isArray(tasks) ? tasks : []
-      const termo = busca.trim().toLowerCase()
-
-      const filtradas = lista.filter((task) => {
-        const titulo = String(task.titulo ?? '').toLowerCase()
-        const bateBusca = termo === '' || titulo.includes(termo)
-        const bateStatus = status === 'todas' || task.status === status
-        const batePrioridade =
-          prioridade === 'todas' || task.prioridade === prioridade
-
-        return bateBusca && bateStatus && batePrioridade
-      })
-
-      setDados(ordenar(filtradas, ordenarPor))
-    } catch (error) {
-      setDados([])
-      setErro(error)
-    } finally {
-      setCarregando(false)
-    }
-  }, [usuario?.id, busca, status, prioridade, ordenarPor])
+  const {
+    data,
+    loading,
+    error,
+    execute,
+  } = useAsync(buscar)
 
   useEffect(() => {
-    buscar()
-  }, [buscar])
+    execute().catch(() => {})
+  }, [execute])
 
   return {
-    dados,
-    carregando,
-    erro,
-    recarregar: buscar,
+    dado: data?.itens ?? null,
+    total: data?.total ?? 0,
+    carregando: loading,
+    erro: error,
+    recarregar: execute,
   }
 }
 

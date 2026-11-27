@@ -1,3 +1,4 @@
+
 @import './tokens/breakpoint.css';
 @import './tokens/colors.css';
 @import './tokens/effects.css';
@@ -37,6 +38,22 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+input[type='checkbox'] {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+}
+
+input[type='checkbox']:disabled {
+  cursor: not-allowed;
 }
 
 button {

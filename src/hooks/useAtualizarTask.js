@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { taskService } from '../services/taskService'
 
@@ -8,9 +9,15 @@ function useAtualizarTask(aoConcluir) {
   async function atualizar(id, dadosParciais) {
     setEnviando(true)
     setErro(null)
+
     try {
-      const atualizada = await taskService.atualizar(id, dadosParciais)
+      const atualizada = await taskService.atualizar(
+        id,
+        dadosParciais,
+      )
+
       aoConcluir?.(atualizada)
+
       return atualizada
     } catch (e) {
       setErro(e)
@@ -20,7 +27,11 @@ function useAtualizarTask(aoConcluir) {
     }
   }
 
-  return { atualizar, enviando, erro }
+  return {
+    atualizar,
+    enviando,
+    erro,
+  }
 }
 
 export { useAtualizarTask }

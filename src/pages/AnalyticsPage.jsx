@@ -1,9 +1,11 @@
-import { Flame, Percent } from 'lucide-react'
+
+import { CalendarCheck, Flame, Percent, Timer } from 'lucide-react'
+
 import { Card } from '../components/Card'
 import { PageStateBoundary } from '../components/PageStateBoundary'
 import { PriorityBadge } from '../components/PriorityBadge'
 import { StatCard } from '../components/StatCard'
-import { useTasks } from '../hooks/useTasks'
+import { useAnalytics } from '../hooks/useAnalytics'
 import styles from '../styles/pages/AnalyticsPage.module.css'
 
 const DIAS_JANELA = 7
@@ -19,137 +21,43 @@ const ORDEM_PRIORIDADE = [
   'baixa',
 ]
 
-function chaveDiaLocal(data) {
-  return `${data.getFullYear()}-${String(
-    data.getMonth() + 1,
-  ).padStart(2, '0')}-${String(
-    data.getDate(),
-  ).padStart(2, '0')}`
-}
+function AnalyticsPage() {
+  const { dado, carregando, erro, recarregar } =
+    useAnalytics(DIAS_JANELA)
 
-function ultimosDias(n) {
-  const hoje = new Date()
+  const taxaConclusao = dado?.taxaConclusao ?? 0
+  const concluidasNaJanela = dado?.concluidasNaJanela ?? 0
 
-  hoje.setHours(0, 0, 0, 0)
-
-  return Array.from({ length: n }, (_, i) => {
-    const dia = new Date(hoje)
-
-    dia.setDate(
-      dia.getDate() - (n - 1 - i),
-    )
-
-    return dia
-  })
-}
-
-function concluidasPorDia(tasks, dias) {
-  const contagem = new Map(
-    dias.map((dia) => [
-      chaveDiaLocal(dia),
-      0,
-    ]),
-  )
-
-  tasks.forEach((task) => {
-    if (!task.concluidoEm) return
-
-    const chave = chaveDiaLocal(
-      new Date(task.concluidoEm),
-    )
-
-    if (contagem.has(chave)) {
-      contagem.set(
-        chave,
-        contagem.get(chave) + 1,
-      )
-    }
-  })
-
-  return dias.map((dia) => ({
-    chave: chaveDiaLocal(dia),
-
-    label: FORMATADOR_DIA_SEMANA.format(dia),
-
-    quantidade:
-      contagem.get(
-        chaveDiaLocal(dia),
-      ) ?? 0,
-  }))
-}
-
-function pendentesPorPrioridade(tasks) {
-  const pendentes = tasks.filter(
-    (task) => task.status === 'pendente',
-  )
-
-  return ORDEM_PRIORIDADE.map(
-    (prioridade) => ({
-      prioridade,
-
-      quantidade: pendentes.filter(
-        (task) =>
-          task.prioridade === prioridade,
-      ).length,
+  const porDia = (dado?.concluidasPorDia ?? []).map(
+    ({ dia, quantidade }) => ({
+      chave: dia,
+      label: FORMATADOR_DIA_SEMANA.format(
+        new Date(`${dia}T00:00:00`),
+      ),
+      quantidade,
     }),
   )
-}
-
-function AnalyticsPage() {
-  const {
-    dados: tasks,
-    carregando,
-    erro,
-    recarregar,
-  } = useTasks()
-
-  const todas = tasks ?? []
-
-  const total = todas.length
-
-  const concluidas = todas.filter(
-    (task) =>
-      task.status === 'concluida',
-  ).length
-
-  const taxaConclusao =
-    total > 0
-      ? Math.round(
-          (concluidas / total) * 100,
-        )
-      : 0
-
-  const dias = ultimosDias(DIAS_JANELA)
-
-  const porDia = concluidasPorDia(
-    todas,
-    dias,
-  )
-
-  const concluidasNaJanela =
-    porDia.reduce(
-      (soma, dia) =>
-        soma + dia.quantidade,
-      0,
-    )
 
   const maiorPorDia = Math.max(
     1,
-    ...porDia.map(
-      (dia) => dia.quantidade,
-    ),
+    ...porDia.map((dia) => dia.quantidade),
   )
 
-  const porPrioridade =
-    pendentesPorPrioridade(todas)
+  const porPrioridade = ORDEM_PRIORIDADE.map(
+    (prioridade) => ({
+      prioridade,
+      quantidade:
+        dado?.pendentesPorPrioridade[prioridade] ?? 0,
+    }),
+  )
 
-  const maiorPorPrioridade =
-    Math.max(
-      1,
-      ...porPrioridade.map(
-        (item) => item.quantidade,
-      ),
-    )
+  const maiorPorPrioridade = Math.max(
+    1,
+    ...porPrioridade.map((item) => item.quantidade),
+  )
+
+  const tempoMedio = dado?.tempoMedioConclusaoDias
+  const noPrazo = dado?.percentualNoPrazo
 
   return (
     <div className={styles.wrapper}>
@@ -183,6 +91,27 @@ function AnalyticsPage() {
             value={concluidasNaJanela}
             tone="success"
           />
+
+          <StatCard
+            icon={Timer}
+            label="Tempo médio para concluir"
+            value={
+              tempoMedio == null
+                ? '—'
+                : `${tempoMedio.toLocaleString('pt-BR')} dias`
+            }
+          />
+
+          <StatCard
+            icon={CalendarCheck}
+            label="Concluídas no prazo"
+            value={
+              noPrazo == null
+                ? '—'
+                : `${noPrazo}%`
+            }
+            tone="primary"
+          />
         </div>
 
         <Card className={styles.card}>
@@ -201,9 +130,7 @@ function AnalyticsPage() {
                   ? 0
                   : Math.max(
                       8,
-                      (dia.quantidade /
-                        maiorPorDia) *
-                        100,
+                      (dia.quantidade / maiorPorDia) * 100,
                     )
 
               return (
@@ -211,11 +138,7 @@ function AnalyticsPage() {
                   key={dia.chave}
                   className={styles.coluna}
                 >
-                  <span
-                    className={
-                      styles.colunaValor
-                    }
-                  >
+                  <span className={styles.colunaValor}>
                     {dia.quantidade}
                   </span>
 
@@ -226,11 +149,7 @@ function AnalyticsPage() {
                     }}
                   />
 
-                  <span
-                    className={
-                      styles.colunaLabel
-                    }
-                  >
+                  <span className={styles.colunaLabel}>
                     {dia.label}
                   </span>
                 </div>
@@ -244,55 +163,36 @@ function AnalyticsPage() {
             Pendentes por prioridade
           </h2>
 
-          <div
-            className={
-              styles.linhasPrioridade
-            }
-          >
+          <div className={styles.linhasPrioridade}>
             {porPrioridade.map(
-              ({
-                prioridade,
-                quantidade,
-              }) => {
+              ({ prioridade, quantidade }) => {
                 const percentual =
                   quantidade === 0
                     ? 0
                     : Math.max(
                         4,
-                        (quantidade /
-                          maiorPorPrioridade) *
-                          100,
+                        (quantidade / maiorPorPrioridade) * 100,
                       )
 
                 return (
                   <div
                     key={prioridade}
-                    className={
-                      styles.linhaPrioridade
-                    }
+                    className={styles.linhaPrioridade}
                   >
                     <PriorityBadge
                       prioridade={prioridade}
                     />
 
-                    <div
-                      className={styles.trilha}
-                    >
+                    <div className={styles.trilha}>
                       <div
-                        className={
-                          styles.trilhaBarra
-                        }
+                        className={styles.trilhaBarra}
                         style={{
                           width: `${percentual}%`,
                         }}
                       />
                     </div>
 
-                    <span
-                      className={
-                        styles.linhaQuantidade
-                      }
-                    >
+                    <span className={styles.linhaQuantidade}>
                       {quantidade}
                     </span>
                   </div>

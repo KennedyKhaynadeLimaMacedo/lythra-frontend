@@ -1,9 +1,12 @@
+
 import { EmptyState } from './EmptyState'
 import { TaskCard } from './TaskCard'
 import styles from '../styles/components/TaskList.module.css'
 
-function TaskList({ tasks, jaFiltrou, aoAlterar }) {
-  if (tasks.length === 0) {
+function TaskList({ tasks = [], jaFiltrou, aoAlterar }) {
+  const lista = Array.isArray(tasks) ? tasks : []
+
+  if (lista.length === 0) {
     if (jaFiltrou) {
       return (
         <EmptyState
@@ -23,8 +26,12 @@ function TaskList({ tasks, jaFiltrou, aoAlterar }) {
 
   return (
     <div className={styles.lista}>
-      {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} aoAlterar={aoAlterar} />
+      {lista.map((task) => (
+        <TaskCard
+          key={task.id}
+          task={task}
+          aoAlterar={aoAlterar}
+        />
       ))}
     </div>
   )

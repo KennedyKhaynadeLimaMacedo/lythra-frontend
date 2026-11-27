@@ -1,3 +1,4 @@
+
 import { useId, useState } from 'react'
 
 import { useForm } from 'react-hook-form'
@@ -14,14 +15,21 @@ import { Select } from './Select'
 import styles from '../styles/components/TaskForm.module.css'
 
 const esquema = z.object({
-  titulo: z.string().min(1, 'Informe o título da tarefa.'),
+  titulo: z
+    .string()
+    .trim()
+    .min(1, 'Informe o título da tarefa.'),
+
   prioridade: z.enum([
     'baixa',
     'media',
     'alta',
     'urgente',
   ]),
-  prazo: z.string().optional(),
+
+  prazo: z
+    .string()
+    .min(1, 'Informe o prazo da tarefa.'),
 })
 
 function TaskForm({
@@ -46,7 +54,7 @@ function TaskForm({
     resolver: zodResolver(esquema),
     defaultValues: {
       titulo: tarefaEmEdicao?.titulo ?? '',
-      prazo: tarefaEmEdicao?.prazo ?? '',
+      prazo: tarefaEmEdicao?.prazo?.slice(0, 10) ?? '',
       prioridade: tarefaEmEdicao?.prioridade ?? 'media',
     },
   })
@@ -59,15 +67,11 @@ function TaskForm({
 
     const payload = {
       ...dados,
-      prazo: dados.prazo || null,
     }
 
     try {
       if (editando) {
-        await atualizar(
-          tarefaEmEdicao.id,
-          payload,
-        )
+        await atualizar(tarefaEmEdicao.id, payload)
       } else {
         await criar(payload)
         reset()
@@ -76,8 +80,7 @@ function TaskForm({
       aoSalvar?.()
     } catch (erro) {
       setErroGeral(
-        erro?.message ||
-          'Não foi possível salvar a tarefa.',
+        erro?.message || 'Não foi possível salvar a tarefa.',
       )
     }
   }
@@ -109,24 +112,22 @@ function TaskForm({
         </Select>
 
         <Input
-          label="Prazo (opcional)"
+          label="Prazo"
           id={`${idBase}-prazo`}
           type="date"
+          error={errors.prazo?.message}
           {...register('prazo')}
         />
       </div>
 
-      {erroGeral ? (
-        <p
-          role="alert"
-          className={styles.erroGeral}
-        >
+      {erroGeral && (
+        <p role="alert" className={styles.erroGeral}>
           {erroGeral}
         </p>
-      ) : null}
+      )}
 
       <div className={styles.acoes}>
-        {aoCancelar ? (
+        {aoCancelar && (
           <Button
             type="button"
             variant="ghost"
@@ -134,7 +135,7 @@ function TaskForm({
           >
             Cancelar
           </Button>
-        ) : null}
+        )}
 
         <Button
           type="submit"

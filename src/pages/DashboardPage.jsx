@@ -1,3 +1,4 @@
+
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,73 +8,74 @@ import {
   Calendar,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
- 
+
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { PageStateBoundary } from '../components/PageStateBoundary'
 import { PriorityBadge } from '../components/PriorityBadge'
 import { StatCard } from '../components/StatCard'
- 
+
 import { useAuth } from '../context/AuthContext'
 import { useTasks } from '../hooks/useTasks'
- 
+import { useResumo } from '../hooks/useResumo'
+
 import { estaAtrasada, formatarPrazo } from '../utils/tasks'
- 
+
 import styles from '../styles/pages/DashboardPage.module.css'
- 
+
 const MAX_PROXIMAS = 5
- 
-function selecionarProximas(tasks) {
-  return tasks
-    .filter((task) => task.status === 'pendente')
-    .sort((a, b) => {
-      if (!a.prazo) return 1
-      if (!b.prazo) return -1
- 
-      return new Date(a.prazo) - new Date(b.prazo)
-    })
-    .slice(0, MAX_PROXIMAS)
-}
- 
+
 function DashboardPage() {
   const { usuario } = useAuth()
   const navigate = useNavigate()
- 
+
   const {
-    dados: tasks,
-    carregando,
-    erro,
-    recarregar,
-  } = useTasks()
- 
+    dado: resumo,
+    carregando: carregandoResumo,
+    erro: erroResumo,
+    recarregar: recarregarResumo,
+  } = useResumo()
+
+  const {
+    dado: proximas,
+    carregando: carregandoTasks,
+    erro: erroTasks,
+    recarregar: recarregarTasks,
+  } = useTasks({
+    status: 'pendente',
+    ordenarPor: 'prazo',
+    limite: MAX_PROXIMAS,
+  })
+
   const primeiroNome = usuario?.nome?.split(' ')[0] || 'usuário'
- 
-  const todas = tasks ?? []
- 
-  const concluidas = todas.filter(
-    (task) => task.status === 'concluida'
-  ).length
- 
-  const pendentes = todas.filter(
-    (task) => task.status === 'pendente'
-  ).length
- 
-  const atrasadas = todas.filter(estaAtrasada).length
- 
-  const proximas = selecionarProximas(todas)
- 
+
+  const carregando = carregandoResumo || carregandoTasks
+  const erro = erroResumo || erroTasks
+
+  function recarregar() {
+    recarregarResumo()
+    recarregarTasks()
+  }
+
+  const tarefasProximas = proximas ?? []
+
+  const total = resumo?.total ?? 0
+  const pendentes = resumo?.pendentes ?? 0
+  const concluidas = resumo?.concluidas ?? 0
+  const atrasadas = resumo?.atrasadas ?? 0
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.cabecalho}>
         <h1 className={styles.titulo}>
           Olá, {primeiroNome}
         </h1>
- 
+
         <p className={styles.subtitulo}>
           Aqui está um resumo das suas tarefas.
         </p>
       </div>
- 
+
       <PageStateBoundary
         carregando={carregando}
         erro={erro}
@@ -84,23 +86,23 @@ function DashboardPage() {
           <StatCard
             icon={ClipboardList}
             label="Total"
-            value={todas.length}
+            value={total}
           />
- 
+
           <StatCard
             icon={Clock}
             label="Pendentes"
             value={pendentes}
             tone="primary"
           />
- 
+
           <StatCard
             icon={CheckCircle2}
             label="Concluídas"
             value={concluidas}
             tone="success"
           />
- 
+
           <StatCard
             icon={AlertTriangle}
             label="Atrasadas"
@@ -108,13 +110,13 @@ function DashboardPage() {
             tone="danger"
           />
         </div>
- 
+
         <Card className={styles.proximasCard}>
           <div className={styles.proximasCabecalho}>
             <h2 className={styles.proximasTitulo}>
               Próximas tarefas
             </h2>
- 
+
             <Link
               to="/tasks"
               className={styles.verTodas}
@@ -122,10 +124,10 @@ function DashboardPage() {
               Ver todas
             </Link>
           </div>
- 
-          {proximas.length > 0 ? (
+
+          {tarefasProximas.length > 0 ? (
             <ul className={styles.proximasLista}>
-              {proximas.map((task) => (
+              {tarefasProximas.map((task) => (
                 <li
                   key={task.id}
                   className={styles.proximaItem}
@@ -133,11 +135,11 @@ function DashboardPage() {
                   <PriorityBadge
                     prioridade={task.prioridade}
                   />
- 
+
                   <span className={styles.proximaTitulo}>
                     {task.titulo}
                   </span>
- 
+
                   {task.prazo ? (
                     <span
                       className={`${styles.proximaPrazo} ${
@@ -157,14 +159,14 @@ function DashboardPage() {
                           aria-hidden="true"
                         />
                       )}
- 
+
                       {formatarPrazo(task.prazo)}
                     </span>
                   ) : null}
                 </li>
               ))}
             </ul>
-          ) : todas.length === 0 ? (
+          ) : total === 0 ? (
             <EmptyState
               icon={ClipboardList}
               title="Você ainda não tem tarefas"
@@ -186,6 +188,5 @@ function DashboardPage() {
     </div>
   )
 }
- 
+
 export { DashboardPage }
- 

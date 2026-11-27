@@ -31,7 +31,9 @@ function montarUrl(caminho, consulta) {
 
 async function enviar(caminho, { metodo = 'GET', corpo, consulta } = {}) {
   if (!URL_DA_API) {
-    throw new Error('VITE_API_URL não foi definida. Copie o .env.example para .env e reinicie o npm run dev.')
+    throw new Error(
+      'VITE_API_URL não foi definida. Copie o .env.example para .env e reinicie o npm run dev.',
+    )
   }
 
   const cabecalhos = {}
@@ -55,17 +57,25 @@ async function enviar(caminho, { metodo = 'GET', corpo, consulta } = {}) {
       body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
     })
   } catch {
-    throw new Error('Não foi possível falar com o servidor. Verifique se a API está no ar.')
+    throw new Error(
+      'Não foi possível falar com o servidor. Verifique se a API está no ar.',
+    )
   }
 
-  const dados = resposta.status === 204 ? null : await resposta.json().catch(() => null)
+  const dados =
+    resposta.status === 204
+      ? null
+      : await resposta.json().catch(() => null)
 
   if (!resposta.ok) {
     if (resposta.status === 401 && token) {
       aoSessaoInvalida()
     }
 
-    throw new ErroHttp(resposta.status, dados?.detail ?? `Erro ${resposta.status} ao falar com o servidor.`)
+    throw new ErroHttp(
+      resposta.status,
+      dados?.detail ?? `Erro ${resposta.status} ao falar com o servidor.`,
+    )
   }
 
   return { dados, resposta }
@@ -78,8 +88,30 @@ async function requisicao(caminho, opcoes) {
 
 async function requisicaoPaginada(caminho, opcoes) {
   const { dados, resposta } = await enviar(caminho, opcoes)
-  const total = Number(resposta.headers.get('X-Total-Count') ?? dados.length)
-  return { itens: dados, total }
+
+  const itens = Array.isArray(dados)
+    ? dados
+    : Array.isArray(dados?.itens)
+      ? dados.itens
+      : []
+
+  const totalInformado = resposta.headers.get('X-Total-Count')
+
+  const total = totalInformado !== null
+    ? Number(totalInformado)
+    : Number(dados?.total ?? itens.length)
+
+  return {
+    itens,
+    total: Number.isFinite(total) && total >= 0
+      ? total
+      : itens.length,
+  }
 }
 
-export { requisicao, requisicaoPaginada, registrarAoSessaoInvalida, ErroHttp }
+export {
+  requisicao,
+  requisicaoPaginada,
+  registrarAoSessaoInvalida,
+  ErroHttp,
+}
